@@ -8,24 +8,31 @@ export default function SendPage() {
     const [content, setContent] = useState("");
     const [code, setCode] = useState("");
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false); // ✅ NEW
 
     const handleSend = async () => {
-        // ✅ Validation
         if (!subject.trim() || !content.trim()) {
             setError("⚠️ Subject and Message cannot be empty!");
             return;
         }
 
-        setError(""); // clear previous error
+        setError("");
+        setLoading(true); // ✅ Start loading
 
-        const res = await fetch("/api/send", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ subject, content }),
-        });
+        try {
+            const res = await fetch("/api/send", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ subject, content }),
+            });
 
-        const data = await res.json();
-        setCode(data.code);
+            const data = await res.json();
+            setCode(data.code);
+        } catch (err) {
+            setError("Something went wrong!");
+        }
+
+        setLoading(false); // ✅ Stop loading
     };
 
     return (
@@ -53,18 +60,19 @@ export default function SendPage() {
                     onChange={(e) => setContent(e.target.value)}
                 />
 
-                <button className="cartoon-button" onClick={handleSend}>
-                    🎯 Send It!
+                <button
+                    className="cartoon-button"
+                    onClick={handleSend}
+                    disabled={loading} // ✅ disable during loading
+                    style={{ opacity: loading ? 0.7 : 1 }}
+                >
+                    {loading ? "⏳ Generating..." : "🎯 Send It!"}
                 </button>
 
-                {/* ❌ Error Message */}
-                {error && (
-                    <p className="error-text">
-                        {error}
-                    </p>
-                )}
+                {loading && <div className="loader"></div>}
 
-                {/* ✅ Code Box */}
+                {error && <p className="error-text">{error}</p>}
+
                 {code && (
                     <div className="code-box">
                         🎟 Code: {code}
