@@ -8,7 +8,7 @@ export default function SendPage() {
     const [content, setContent] = useState("");
     const [code, setCode] = useState("");
     const [error, setError] = useState("");
-    const [loading, setLoading] = useState(false); // ✅ NEW
+    const [loading, setLoading] = useState(false);
 
     const handleSend = async () => {
         if (!subject.trim() || !content.trim()) {
@@ -17,7 +17,8 @@ export default function SendPage() {
         }
 
         setError("");
-        setLoading(true); // ✅ Start loading
+        setCode("");
+        setLoading(true);
 
         try {
             const res = await fetch("/api/send", {
@@ -27,12 +28,18 @@ export default function SendPage() {
             });
 
             const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.error || "Failed to send");
+            }
+
             setCode(data.code);
+
         } catch (err) {
-            setError("Something went wrong!");
+            setError(err.message);
         }
 
-        setLoading(false); // ✅ Stop loading
+        setLoading(false);
     };
 
     return (
@@ -63,7 +70,7 @@ export default function SendPage() {
                 <button
                     className="cartoon-button"
                     onClick={handleSend}
-                    disabled={loading} // ✅ disable during loading
+                    disabled={loading}
                     style={{ opacity: loading ? 0.7 : 1 }}
                 >
                     {loading ? "⏳ Generating..." : "🎯 Send It!"}
